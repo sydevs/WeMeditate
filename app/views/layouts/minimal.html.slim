@@ -1,5 +1,5 @@
 doctype html
-html lang=locale
+html lang=(@html_lang || locale)
   head
     /= google_tag_manager
     = render 'layouts/partials/fathom'

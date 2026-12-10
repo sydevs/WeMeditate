@@ -49,6 +49,11 @@ Rails.application.routes.draw do
     get 'surrey', to: redirect('/live/surrey')
     get '/en', to: redirect('/')
 
+    # Ahead of `localized`, so a language this site does not publish still gets its map
+    # page rather than the maintenance redirect, at the address the new site will use.
+    get ':atlas_locale/map(/*path)', to: 'application#map',
+                                      constraints: { atlas_locale: Regexp.union(Rails.configuration.atlas_locales) }
+
     localized do
       root to: 'application#home'
       get 'sitemap.xml.gz', to: 'application#sitemap'

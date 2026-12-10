@@ -23,6 +23,7 @@ class ApplicationController < ActionController::Base
   def map
     set_metadata({ 'title' => translate('classes.map_title') })
     @atlas_src = atlas_embed_src
+    @html_lang = params[:atlas_locale]
     render layout: 'minimal'
   end
 
@@ -118,8 +119,11 @@ class ApplicationController < ActionController::Base
     # page set on the We Meditate client record in SahajCloud, which is /map. A localised
     # page (/ru/map/...) sits outside it, so it keeps query routing and still opens at its
     # route. Until that page is set, the widget falls back to query routing by itself.
+    #
+    # `locale` names the page's language, which the header may not be in (set_locale!).
     def atlas_embed_src
       query = { key: ENV.fetch('ATLAS_KEY'), atlas: "/#{params[:path]}" }
+      query[:locale] = params[:atlas_locale] if params[:atlas_locale]
       query[:routing] = 'path' if request.path == '/map' || request.path.start_with?('/map/')
       "https://sahajatlas.com/auto.js?#{query.to_query}"
     end
@@ -134,8 +138,15 @@ class ApplicationController < ActionController::Base
     end
 
     def set_locale!
-      I18n.locale = params[:locale]&.to_sym || :en
+      I18n.locale = params[:locale]&.to_sym || published_atlas_locale || :en
       Globalize.locale = I18n.locale
+    end
+
+    # A map page in a language this site publishes is rendered in it. Any other keeps the
+    # site's chrome in English, since the language may have no translations here at all.
+    def published_atlas_locale
+      code = params[:atlas_locale]&.downcase&.to_sym
+      code if Rails.configuration.published_locales.include?(code)
     end
 
     # Allows us to use a different layout for the `devise` gem, which handles logins/user accounts
