@@ -1,9 +1,9 @@
 / The Sahaj Atlas embed: SahajAtlasWeb docs/embedding.md is its contract.
-/ The map fills what the header leaves of the window, as a flex item, so it
-/ never runs below the fold.
+/ The widget is inline and as tall as what it shows, so the page scrolls as usual.
+/ A full-height box around it made the body the scroller, which the widget could not
+/ grow past: on a phone its "Show map" button flickered at the end of the page.
 css:
-  body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; margin: 0; }
-  sahaj-atlas { display: block; flex: 1 1 0; min-height: 0; }
+  sahaj-atlas { display: block; margin: 24px 0 48px; }
 
 script type="module" src=@atlas_src
 sahaj-atlas
