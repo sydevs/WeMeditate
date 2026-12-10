@@ -26,7 +26,7 @@ module MetadataHelper
             concat tag.link rel: 'alternate', href: val[1], hreflang: val[0]
           end
         elsif key == 'canonical_url'
-          concat tag.link rel: 'canonical', content: value
+          concat tag.link rel: 'canonical', href: value if value.present?
         elsif value.is_a? Array
           value.each do |val|
             concat tag.meta property: key, content: val

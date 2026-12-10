@@ -21,7 +21,9 @@ class ApplicationController < ActionController::Base
 
   # The page where we embed the Sahaj Atlas map
   def map
-    set_metadata({ 'title' => translate('classes.map_title') })
+    # No canonical: the map's belongs to SahajCloud (/api/atlas/seo), which names the full
+    # route, and this page's own address may be a shorter one or carry `?atlas=`.
+    set_metadata({ 'title' => translate('classes.map_title'), 'canonical_url' => nil })
     @atlas_src = atlas_embed_src
     @html_lang = params[:atlas_locale]
     render layout: 'minimal'
@@ -128,12 +130,13 @@ class ApplicationController < ActionController::Base
       "https://sahajatlas.com/auto.js?#{query.to_query}"
     end
 
+    # The path helpers live in RouteHelper, so `redirect_to record` cannot build a static
+    # page's URL from a controller: /articles answered 500 instead of redirecting.
     def redirect_legacy_url record
-      puts "REDIRECT URL FOR #{I18n.locale}/#{Globalize.locale}, #{record}"
-      puts "REDIRECT URL #{request.path} == #{helpers.wm_path_for(record)}"
-      return false if request.path == helpers.wm_path_for(record)
+      path = helpers.wm_path_for(record)
+      return false if request.path == path
 
-      redirect_to record, status: :moved_permanently
+      redirect_to path, status: :moved_permanently
       true
     end
 
