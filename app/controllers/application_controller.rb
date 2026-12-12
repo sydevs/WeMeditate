@@ -113,21 +113,23 @@ class ApplicationController < ActionController::Base
 
     # The Sahaj Atlas loader URL for this map page (SahajAtlasWeb docs/embedding.md).
     #
-    # SahajCloud links every class and region to a path under /map, such as /map/gb/london,
-    # so `atlas` opens the widget at the route this page's path names; without it the
-    # widget looks only for an `?atlas=` parameter, and shows the whole world.
+    # `routing=path` with `base` reads the widget's route from the path under this page
+    # (/map/gb/london, /ru/map/gb/london) and writes it back there. `base` is the page's own
+    # declaration of where its routes start (sydevs/SahajAtlasWeb#667).
     #
-    # `routing=path` keeps the routes the widget writes as paths too, but only under the
-    # page set on the We Meditate client record in SahajCloud, which is /map. A localised
-    # page (/ru/map/...) sits outside it, so it keeps query routing and still opens at its
-    # route. Until that page is set, the widget falls back to query routing by itself.
+    # No `atlas`: on the script it names the view the bare page shows, so a page's own route
+    # there would fold every deep link back to /map.
     #
     # `locale` names the page's language, which the header may not be in (set_locale!).
     def atlas_embed_src
-      query = { key: ENV.fetch('ATLAS_KEY'), atlas: "/#{params[:path]}" }
+      query = { key: ENV.fetch('ATLAS_KEY'), routing: 'path', base: atlas_page_base }
       query[:locale] = params[:atlas_locale] if params[:atlas_locale]
-      query[:routing] = 'path' if request.path == '/map' || request.path.start_with?('/map/')
       "https://sahajatlas.com/auto.js?#{query.to_query}"
+    end
+
+    # Where this map page's routes start: /map in English, /<code>/map in any other language.
+    def atlas_page_base
+      params[:atlas_locale] ? "/#{params[:atlas_locale]}/map" : '/map'
     end
 
     # The path helpers live in RouteHelper, so `redirect_to record` cannot build a static
